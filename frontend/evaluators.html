@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluators</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell" id="layout-root"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/crud.js"></script>
+  <script>
+    Auth.requireRole("ADMIN");
+    renderLayout("evaluators", "Evaluators");
+
+    initCrudPage({
+      key: "evaluators",
+      title: "Evaluator",
+      addLabel: "Add Evaluator",
+      idField: "id",
+      columns: [
+        { key: "id", label: "ID" },
+        { key: "name", label: "Name" },
+        { key: "email", label: "Email" }
+      ],
+      fields: [
+        { key: "name", label: "Full Name", type: "text", required: true },
+        { key: "email", label: "Email", type: "email", required: true }
+      ]
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Login</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-kicker">Employee Portal</div>
+      <h1>Sign in</h1>
+      <p class="auth-sub">Enter your employee credentials to continue.</p>
+
+      <div class="form-error" id="login-error"></div>
+
+      <form id="employee-login-form">
+        <div class="field-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required placeholder="you@company.com" autocomplete="username">
+        </div>
+        <div class="field-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary" id="login-btn">Log In</button>
+      </form>
+
+      <div class="auth-switch">Not an employee? <a href="login-admin.html">Admin login</a></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    if (Auth.getRole() === "EMPLOYEE") window.location.href = "employee-dashboard.html";
+
+    const form = document.getElementById("employee-login-form");
+    const errorBox = document.getElementById("login-error");
+    const btn = document.getElementById("login-btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove("visible");
+      btn.disabled = true;
+      btn.textContent = "Signing in…";
+      try {
+        await Auth.loginEmployee(
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+        window.location.href = "employee-dashboard.html";
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.add("visible");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Log In";
+      }
+    });
+  </script>
+</body>
+</html>

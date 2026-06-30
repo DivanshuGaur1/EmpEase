@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">EMPLOYEE</div>
+      <ul class="sidebar-nav">
+        <li class="active"><a href="employee-dashboard.html">My Dashboard</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <ul><li><a href="#" id="logout-link">Logout</a></li></ul>
+      </div>
+    </aside>
+    <div class="main-col">
+      <header class="topbar">
+        <h1>My Dashboard</h1>
+        <div class="topbar-user">
+          <div class="u-name" id="user-name"></div>
+          <div class="u-email" id="user-email"></div>
+        </div>
+      </header>
+      <main class="content">
+        <div class="table-card" style="margin-bottom:24px;">
+          <table>
+            <thead><tr><th colspan="2">My Tasks</th></tr></thead>
+            <tbody id="tasks-body">
+              <tr><td colspan="2" class="loading-row">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead><tr><th colspan="2">My Evaluations</th></tr></thead>
+            <tbody id="evals-body">
+              <tr><td colspan="2" class="loading-row">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    Auth.requireRole("EMPLOYEE");
+    document.getElementById("user-name").textContent = Auth.getUserName();
+    document.getElementById("user-email").textContent = Auth.getUserEmail();
+    document.getElementById("logout-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      Auth.logout("login-employee.html");
+    });
+
+    const myId = String(Auth.getUserId() || "");
+
+    // My Tasks — adjust the field name below (employeeId) if your Task entity
+    // links to an employee differently (e.g. employee.id).
+    (async () => {
+      const body = document.getElementById("tasks-body");
+      try {
+        const data = await Api.get(CONFIG.ENDPOINTS.tasks);
+        const mine = Api.asList(data).filter((t) => String(t.employeeId) === myId);
+        body.innerHTML = mine.length
+          ? mine.map((t) => "<tr><td>" + escapeHtml(t.title || "Untitled") + "</td><td>" + escapeHtml(t.status || "—") + "</td></tr>").join("")
+          : '<tr><td colspan="2" class="empty-row">No tasks assigned yet.</td></tr>';
+      } catch (err) {
+        body.innerHTML = '<tr><td colspan="2" class="error-row">' + escapeHtml(err.message) + "</td></tr>";
+      }
+    })();
+
+    // My Evaluations
+    (async () => {
+      const body = document.getElementById("evals-body");
+      try {
+        const data = await Api.get(CONFIG.ENDPOINTS.evaluations);
+        const mine = Api.asList(data).filter((e) => String(e.employeeId) === myId);
+        body.innerHTML = mine.length
+          ? mine.map((e) => "<tr><td>Score: " + escapeHtml(e.score ?? "—") + "</td><td>" + escapeHtml(e.comments || "") + "</td></tr>").join("")
+          : '<tr><td colspan="2" class="empty-row">No evaluations yet.</td></tr>';
+      } catch (err) {
+        body.innerHTML = '<tr><td colspan="2" class="error-row">' + escapeHtml(err.message) + "</td></tr>";
+      }
+    })();
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>

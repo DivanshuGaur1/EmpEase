@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluation</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell" id="layout-root"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/crud.js"></script>
+  <script>
+    Auth.requireRole("ADMIN");
+    renderLayout("evaluations", "Evaluation");
+
+    initCrudPage({
+      key: "evaluations",
+      title: "Evaluation",
+      addLabel: "Add Evaluation",
+      idField: "id",
+      columns: [
+        { key: "id", label: "ID" },
+        { key: "employeeId", label: "Employee ID" },
+        { key: "evaluatorId", label: "Evaluator ID" },
+        { key: "score", label: "Score" }
+      ],
+      fields: [
+        { key: "employeeId", label: "Employee ID", type: "number", required: true },
+        { key: "evaluatorId", label: "Evaluator ID", type: "number", required: true },
+        { key: "score", label: "Score (0-100)", type: "number", required: true },
+        { key: "comments", label: "Comments", type: "textarea" }
+      ]
+    });
+  </script>
+</body>
+</html>
